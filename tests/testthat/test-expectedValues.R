@@ -99,3 +99,40 @@ test_that("core functions work with different time units", {
                                   func = mean),
                   "tbl_df")
 })
+
+test_that("tbr_gmean forwards type and conf to gm_mean_ci", {
+  skewed <- tibble(
+    date = as.Date("2005-10-27") + c(0, 47, 118, 181, 238, 300, 368),
+    value = c(5, 2420, 127, 370, 870, 28, 2400)
+  )
+
+  set.seed(42)
+  res_perc <- tbr_gmean(skewed,
+                        x = value,
+                        tcolumn = date,
+                        unit = "years",
+                        n = 7,
+                        conf = 0.95,
+                        type = "perc",
+                        R = 200,
+                        na.pad = FALSE)
+
+  expect_true(all(res_perc$lwr_ci[-1] > 0))
+  expect_true(all(res_perc$lwr_ci[-1] <= res_perc$mean[-1]))
+  expect_true(all(res_perc$mean[-1] <= res_perc$upr_ci[-1]))
+
+  set.seed(42)
+  res_narrow <- tbr_gmean(skewed,
+                          x = value,
+                          tcolumn = date,
+                          unit = "years",
+                          n = 7,
+                          conf = 0.50,
+                          type = "perc",
+                          R = 200,
+                          na.pad = FALSE)
+
+  expect_true(all(res_narrow$lwr_ci[-1] >= res_perc$lwr_ci[-1]))
+  expect_true(all(res_narrow$upr_ci[-1] <= res_perc$upr_ci[-1]))
+  expect_true(any(res_narrow$lwr_ci[-1] > res_perc$lwr_ci[-1]))
+})

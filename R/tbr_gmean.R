@@ -121,16 +121,11 @@ tbr_gmean_window <- function(x, tcolumn, unit = "years", n, i, na.pad, ...) {
     else{
       
       if (is.na(dots$conf)) {
-        results <- as_tibble(list(mean = gm_mean_ci(window = window,
-                                                    conf = NA,
-                                                    na.rm = dots$na.rm,
-                                                    zero.propagate = dots$zero.propagate)))
+        results <- as_tibble(list(mean = gm_mean_ci(window = window, ...)))
       }
       
       else {
-        results <- as_tibble(as.list(gm_mean_ci(window = window,
-                                                na.rm = dots$na.rm,
-                                                zero.propagate = dots$zero.propagate)))
+        results <- as_tibble(as.list(gm_mean_ci(window = window, ...)))
       }
       
       return(results)
